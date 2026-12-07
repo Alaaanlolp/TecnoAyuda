@@ -167,7 +167,7 @@ function vaciar(){ elegidos=[]; document.getElementById("aviso").textContent="";
 function comprar(){
   var aviso=document.getElementById("aviso");
   if(elegidos.length==0){ aviso.textContent="Agrega al menos un servicio."; }
-  else{ aviso.textContent="Solicitud de ejemplo registrada. Es un proyecto escolar y no se hace ningún cobro."; }
+  else{ aviso.textContent="Solicitud de ejemplo registrada."; }
 }
 filtros.onclick=function(e){
   var f=e.target.getAttribute("data-f");
