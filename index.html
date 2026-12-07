@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TecnoAyuda</title>
+<style>
+:root{--bg:#f3f7f8;--card:#fff;--fg:#10262e;--muted:#4d6670;--accent:#0b7a75;--soft:#d7eeec;--on:#fff}
+body.oscuro{--bg:#0e1b20;--card:#16282f;--fg:#e8f2f3;--muted:#a5bcc3;--accent:#4fd1c5;--soft:#1d3b40;--on:#10262e}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+nav{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--soft);z-index:5}
+nav .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:10px}
+nav .logo{font-weight:700;color:var(--accent);text-decoration:none;font-size:1.2rem;margin-right:auto}
+nav a{color:var(--fg);text-decoration:none}
+button{font:inherit;cursor:pointer;border:2px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:6px 12px}
+button.lleno,button.activo{background:var(--accent);color:var(--on)}
+section{padding-block:36px}
+h1{font-size:2.8rem;margin:6px 0;color:var(--accent);line-height:1.1}
+h2{font-size:1.7rem;margin:0 0 10px}
+.kicker{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
+.botones{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+.hero svg{width:100%;height:auto;background:var(--soft);border-radius:12px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--soft);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:1.1rem}
+.card p{margin:0;color:var(--muted);flex:1}
+.tag{font-size:.75rem;color:var(--accent);font-weight:700;text-transform:uppercase}
+.precio{font-size:1.4rem;font-weight:700}
+.cot{background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:20px}
+.cot ul{list-style:none;padding:0;margin:10px 0}
+.cot li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--soft)}
+.total{font-size:1.8rem;font-weight:700;margin:10px 0}
+#aviso{color:var(--accent);min-height:1.5em}
+details{background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:10px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+footer{padding-block:24px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--soft)}
+@media(max-width:640px){.hero{grid-template-columns:1fr}h1{font-size:2.2rem}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+<a class="logo" href="#inicio">TecnoAyuda</a>
+<a href="#catalogo">Catálogo</a>
+<a href="#cotizacion">Cotización</a>
+<a href="#amenazas">Amenazas</a>
+<a href="#preguntas">Preguntas</a>
+<button id="cuenta" class="lleno" onclick="location.hash='cotizacion'">Cotizar 0</button>
+<button id="tema">Modo oscuro</button>
+</div></nav>
+
+<main class="wrap">
+<section id="inicio" class="hero">
+<div>
+<div class="kicker">Unidad 4 · Amenazas informáticas</div>
+<h1>TecnoAyuda</h1>
+<p>Limpieza y protección para tu computadora. Servicios para estudiantes, familias y pequeños negocios que quieren evitar virus, fraudes y pérdida de archivos.</p>
+<div class="botones">
+<button class="lleno" onclick="location.hash='catalogo'">Ver catálogo</button>
+<button onclick="location.hash='amenazas'">Qué amenaza frena cada opción</button>
+</div>
+</div>
+<svg viewBox="0 0 400 240" role="img" aria-label="Computadora portátil protegida con un escudo">
+<rect x="80" y="40" width="240" height="150" rx="10" fill="#10262e"/>
+<path d="M200 68 L244 84 V116 C244 144 226 160 200 170 C174 160 156 144 156 116 V84 Z" fill="#4fd1c5"/>
+<path d="M180 116 L195 131 L222 101" fill="none" stroke="#10262e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 192 H348 L334 208 H66 Z" fill="#0b7a75"/>
+</svg>
+</section>
+
+<section id="catalogo">
+<h2>Catálogo</h2>
+<p>Elige lo que necesitas y agrégalo a tu cotización.</p>
+<div class="filtros" id="filtros"></div>
+<div class="grid" id="lista"></div>
+</section>
+
+<section id="cotizacion">
+<h2>Cotización rápida</h2>
+<div class="cot">
+<p>No necesitas cuenta ni datos personales. Agrega servicios y mira el total.</p>
+<ul id="items"></ul>
+<div class="total">Total estimado: <span id="total">$0 MXN</span></div>
+<div class="botones">
+<button onclick="vaciar()">Vaciar cotización</button>
+<button class="lleno" onclick="comprar()">Solicitar servicio</button>
+</div>
+<p id="aviso"></p>
+</div>
+</section>
+
+<section id="amenazas">
+<h2>Amenazas que frenamos</h2>
+<div class="grid">
+<div class="card"><span class="tag">Robo de contraseñas</span><h3>Auditoría de contraseñas</h3><p>Revisamos tus cuentas y activamos la verificación en dos pasos.</p></div>
+<div class="card"><span class="tag">Virus y adware</span><h3>Limpieza completa</h3><p>Eliminamos programas dañinos y anuncios que aparecen solos.</p></div>
+<div class="card"><span class="tag">Phishing</span><h3>Antivirus con protección web</h3><p>Bloquea páginas falsas que imitan bancos y redes sociales.</p></div>
+<div class="card"><span class="tag">Ransomware</span><h3>Respaldo en memoria USB</h3><p>Si te bloquean los archivos, tienes una copia a salvo.</p></div>
+</div>
+</section>
+
+<section id="preguntas">
+<h2>Preguntas frecuentes</h2>
+<details><summary>¿Se borran mis archivos?</summary><p>No se borran tus documentos ni fotos a propósito, pero conviene respaldarlos antes.</p></details>
+<details><summary>¿Cuánto tarda el servicio?</summary><p>El equipo se entrega en 1 o 2 días.</p></details>
+<details><summary>¿Qué horario tienen?</summary><p>Lunes a viernes de 4:00 a 7:00 p. m.</p></details>
+<details><summary>¿Funciona en cualquier computadora?</summary><p>El servicio es para equipos con Windows.</p></details>
+</section>
+</main>
+
+<footer><div class="wrap">Proyecto escolar de la Unidad 4 (Amenazas informáticas). El catálogo es una demostración y no se hace ningún cobro real.</div></footer>
+
+<script>
+var productos=[
+{id:1,nombre:"Limpieza completa",tipo:"Servicio",precio:250,desc:"Análisis y eliminación de virus, adware y archivos temporales."},
+{id:2,nombre:"Antivirus instalado",tipo:"Servicio",precio:150,desc:"Instalación y actualización de antivirus con protección web."},
+{id:3,nombre:"Auditoría de contraseñas",tipo:"Servicio",precio:120,desc:"Revisión de cuentas y verificación en dos pasos."},
+{id:4,nombre:"Memoria USB de respaldo 64 GB",tipo:"Producto",precio:180,desc:"Memoria con tus archivos importantes respaldados."}
+];
+var elegidos=[];
+var filtro="Todos";
+var lista=document.getElementById("lista");
+var filtros=document.getElementById("filtros");
+var items=document.getElementById("items");
+
+function dibujarFiltros(){
+  var tipos=["Todos","Servicio","Producto"];
+  var html="";
+  for(var i=0;i<tipos.length;i++){
+    var n=0;
+    for(var j=0;j<productos.length;j++){ if(tipos[i]=="Todos"||productos[j].tipo==tipos[i]) n++; }
+    var clase=(tipos[i]==filtro)?"activo":"";
+    html+='<button class="'+clase+'" data-f="'+tipos[i]+'">'+tipos[i]+' ('+n+')</button>';
+  }
+  filtros.innerHTML=html;
+}
+function dibujarCatalogo(){
+  var html="";
+  for(var i=0;i<productos.length;i++){
+    var p=productos[i];
+    if(filtro=="Todos"||p.tipo==filtro){
+      var yaEsta=elegidos.indexOf(p.id)>=0;
+      html+='<div class="card"><span class="tag">'+p.tipo+'</span><h3>'+p.nombre+'</h3><p>'+p.desc+'</p><div class="precio">$'+p.precio+' MXN</div><button class="'+(yaEsta?"lleno":"")+'" data-id="'+p.id+'">'+(yaEsta?"Quitar":"Agregar")+'</button></div>';
+    }
+  }
+  lista.innerHTML=html;
+}
+function dibujarCotizacion(){
+  var html="",total=0;
+  for(var i=0;i<productos.length;i++){
+    if(elegidos.indexOf(productos[i].id)>=0){
+      html+="<li><span>"+productos[i].nombre+"</span><span>$"+productos[i].precio+"</span></li>";
+      total+=productos[i].precio;
+    }
+  }
+  if(html==""){ html="<li>Aún no agregas nada.</li>"; }
+  items.innerHTML=html;
+  document.getElementById("total").textContent="$"+total+" MXN";
+  document.getElementById("cuenta").textContent="Cotizar "+elegidos.length;
+}
+function todo(){ dibujarFiltros(); dibujarCatalogo(); dibujarCotizacion(); }
+function vaciar(){ elegidos=[]; document.getElementById("aviso").textContent=""; todo(); }
+function comprar(){
+  var aviso=document.getElementById("aviso");
+  if(elegidos.length==0){ aviso.textContent="Agrega al menos un servicio."; }
+  else{ aviso.textContent="Solicitud de ejemplo registrada. Es un proyecto escolar y no se hace ningún cobro."; }
+}
+filtros.onclick=function(e){
+  var f=e.target.getAttribute("data-f");
+  if(f){ filtro=f; todo(); }
+};
+lista.onclick=function(e){
+  var id=e.target.getAttribute("data-id");
+  if(id){
+    id=Number(id);
+    var pos=elegidos.indexOf(id);
+    if(pos>=0){ elegidos.splice(pos,1); } else { elegidos.push(id); }
+    todo();
+  }
+};
+document.getElementById("tema").onclick=function(){
+  document.body.classList.toggle("oscuro");
+  this.textContent=document.body.classList.contains("oscuro")?"Modo claro":"Modo oscuro";
+};
+todo();
+</script>
+</body>
+</html>
